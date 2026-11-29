@@ -6,6 +6,7 @@
  */
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -335,6 +336,59 @@ test('configured page exposes all five tabs, refresh, and the appearance control
     assert.ok(html.includes(choice), `expected appearance choice ${choice}`);
   }
   assert.ok((html.match(/role="tab"/g) || []).length === 5, 'expected exactly five tabs');
+});
+
+test('dashboard toolbar renders the approved Scrinium icons in place', async () => {
+  // SHA-256 of the approved Scrinium d strings, including spaces and winding.
+  const icons = [
+    ['Match Desktop', true, '78d4b0b4b060960e3d7fb5758b93d05f23efcf0ed97450c4cb80bcddf5f8ee3a'],
+    ['System', true, 'a324680a947cb032c277a89ec69d71b24b4060ab6b6fdf60d09391dabc055533'],
+    ['Light', false, '1a7ad474f1e50acfc191405486e96ef4e960c087ae57f64d6c1b0cba8a0fdc6b'],
+    ['Dark', false, '2480215768f1e4103aa29a6f7f5e177ae7d110fe178587c57a8ff70a18d74cca'],
+    ['Unraid Settings', false, '339eee87db1d6f42b69fceecbd66153f7d16e5eb4fa410828a7cd92ac1d003bb'],
+  ];
+  const modes = icons.slice(0, -1).map(([label]) => label);
+  const plugin = await loadPlugin({ appearance: 'system', systemDark: true });
+  const dashboard = plugin.mountDashboard();
+  const { html, controls, elements } = dashboard.render();
+  const toolbar = /<div class="ud-topbar-actions">(.+?)<\/header>/.exec(html);
+  assert.ok(toolbar, 'expected actions in the dashboard header');
+  assert.match(toolbar[1], /role="group" aria-label="Appearance mode"[\s\S]+<\/div><button[^>]*>Refresh<\/button><button[^>]*aria-label="Unraid Settings"[\s\S]+<\/button><\/div>$/);
+  const group = elements.find(({ props }) => props.role === 'group' && props['aria-label'] === 'Appearance mode');
+  assert.ok(group);
+  assert.deepEqual(Array.from(group.props.children, ({ props }) => props['aria-label']), modes);
+
+  for (const [label, filled, digest] of icons) {
+    const button = controls.get(label);
+    assert.ok(button, `missing ${label} button`);
+    assert.equal(button.type, 'button');
+    assert.equal(button.title, label);
+    assert.ok(button.tabIndex == null || button.tabIndex >= 0);
+    const svg = button.children;
+    assert.equal(svg.type, 'svg');
+    const { children: path, ...attrs } = svg.props;
+    assert.deepEqual(attrs, { width: 20, height: 20, viewBox: '0 0 20 20', 'aria-hidden': true, focusable: 'false' });
+    assert.equal(path.type, 'path');
+    const { d, ...paint } = path.props;
+    assert.equal(createHash('sha256').update(d).digest('hex'), digest, `${label} path bytes`);
+    assert.deepEqual(paint, filled ? { fill: 'currentColor' } : {
+      fill: 'none', stroke: 'currentColor', strokeWidth: 1.65, strokeLinecap: 'round', strokeLinejoin: 'round',
+    });
+  }
+
+  const css = elements.find(({ type }) => type === 'style').props.children;
+  assert.match(css, /\.unraid-deck \*\{box-sizing:border-box\}/);
+  assert.match(css, /\.ud-appearance-option\{[^}]*width:32px;height:32px/);
+  assert.match(css, /\.unraid-deck \.us-gear\{[^}]*width:32px;height:32px;min-height:0/);
+  assert.deepEqual(modes.filter((label) => controls.get(label)['aria-pressed']), ['System']);
+  controls.get('Light').onClick();
+  const updated = dashboard.render();
+  assert.deepEqual(modes.filter((label) => updated.controls.get(label)['aria-pressed']), ['Light']);
+  assert.match(updated.html, /data-appearance="light"/);
+  assert.equal(plugin.storage.get('unraid.appearance'), 'light');
+  updated.controls.get('Unraid Settings').onClick();
+  assert.deepEqual(plugin.navigations, ['/settings?tab=plugins&plugin=unraid']);
+  assert.deepEqual(plugin.forbiddenCalls, []);
 });
 
 test('unconfigured state shows setup guidance and hides the tabs', async () => {

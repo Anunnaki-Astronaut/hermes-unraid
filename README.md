@@ -51,7 +51,7 @@ All screenshots use made-up data. They do not show a real server, and some show 
 - Network access from the Hermes backend to the Unraid WebGUI
 - A dedicated Unraid API key with the `VIEWER` role
 
-The monitor has previously been tested with Unraid 7.3. Automated verification for the 0.4.1 changes used synthetic data. GraphQL fields can vary by release; missing optional inventory does not block the other Overview cards.
+The monitor has previously been tested with Unraid 7.3. Automated checks for v0.4.2 use synthetic data and do not require a live Unraid server. GraphQL fields can vary by release; missing optional inventory does not block the other Overview cards.
 
 ## Install
 
@@ -201,7 +201,7 @@ node --experimental-vm-modules scripts/render_screenshot.cjs overview .screensho
 
 ## Project status
 
-Version 0.4.1 adds Anunnaki Light and improves the motherboard and Docker cards on Overview. The plugin uses fixed, read-only GraphQL queries sent to your configured Unraid endpoint when the monitor is open or refreshed. There is no telemetry or separate background process. See [the changelog](CHANGELOG.md) for details.
+Version 0.4.2 updates five dashboard toolbar icons to the Scrinium designs and uses the same four appearance icons in native Unraid Settings. Theme Maker’s palette selector and behavior are unchanged. The plugin uses fixed, read-only GraphQL queries sent to your configured Unraid endpoint when the monitor is open or refreshed. There is no telemetry or separate background process. See [the changelog](CHANGELOG.md) for details.
 
 ## License
 

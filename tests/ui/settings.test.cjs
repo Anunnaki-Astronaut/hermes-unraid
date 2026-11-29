@@ -28,9 +28,9 @@ test('dashboard and Settings show four distinct appearance icons without visible
       assert.equal(button.children.props['aria-hidden'], true);
       const path = button.children.props.children.props;
       if (label === 'Light') {
-        assert.equal(button.children.props.viewBox, '0 0 32 32');
-        assert.equal(path.fill, 'currentColor');
-        assert.equal(path.transform, 'matrix(1 0 0 1 2.281 2.223)');
+        assert.equal(button.children.props.viewBox, '0 0 20 20');
+        assert.equal(path.fill, 'none');
+        assert.equal(path.stroke, 'currentColor');
       }
       return path.d;
     });
@@ -49,9 +49,9 @@ test('dashboard masthead uses the sidebar server glyph and shared Settings gear 
   const gear = controls.get('Unraid Settings').children;
   assert.equal(gear.type, 'svg');
   assert.equal(gear.props['aria-hidden'], true);
-  assert.equal(gear.props.viewBox, '0 0 32 32');
-  assert.equal(gear.props.children.props.fill, 'currentColor');
-  assert.equal(gear.props.children.props.transform, 'matrix(1 0 0 1 1.819 2.04)');
+  assert.equal(gear.props.viewBox, '0 0 20 20');
+  assert.equal(gear.props.children.props.fill, 'none');
+  assert.equal(gear.props.children.props.stroke, 'currentColor');
   assert.match(html, /Read-only safety mode/);
 });
 
