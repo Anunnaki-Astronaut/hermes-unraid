@@ -2,6 +2,12 @@
 
 All notable changes are recorded here.
 
+## 0.4.2
+
+- Updated five dashboard toolbar icons to the approved Scrinium designs: **Match Desktop** (monitor), **System** (half-filled circle), **Light** (sun), **Dark** (crescent moon), and **Unraid Settings** (gear).
+- Native Unraid Settings uses the same four appearance controls: **Match Desktop**, **System**, **Light**, and **Dark**. Theme Maker keeps its **Edit palette** selector and its existing Light and Dark preview and apply behavior.
+- The Unraid integration remains read-only, with no changes to GraphQL queries, polling, or permissions.
+
 ## 0.4.1
 
 - Added **Anunnaki Light** to Theme Maker: ivory background, pale-bronze cards, and a blue memory chart. The existing Dark preset is unchanged. Apply each palette separately without changing your default appearance.
